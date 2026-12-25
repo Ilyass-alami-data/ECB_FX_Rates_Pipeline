@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: fx_raw
+    schema: public
+    tables:
+      - name: fact_fx_rates
+      - name: etl_run_log

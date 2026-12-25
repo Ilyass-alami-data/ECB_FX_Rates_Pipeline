@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: dim_currency
+    description: "One row per currency, with its full name and country."
+    columns:
+      - name: currency_code
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: "One row per ECB publication date (business days only)."
+    columns:
+      - name: rate_date
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_fx_rates
+    description: "Daily EUR exchange rates, one row per date and currency."
+    columns:
+      - name: currency_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_currency')
+                field: currency_code
+      - name: rate_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: rate_date
