@@ -20,7 +20,7 @@ with DAG(
 
 )as dag: 
     init_database = BashOperator(
-        task_id ="init_database",
+        task_id="init_database",
         bash_command=f"python {SCRIPTS_DIR}/1_init_database.py",
     )
 
@@ -34,4 +34,9 @@ with DAG(
         bash_command=f"python {SCRIPTS_DIR}/3_report.py",
     )
 
-    init_database >> load_rates >> report 
+    dbt_build = BashOperator(
+        task_id="dbt_build",
+        bash_command=f"cd {SCRIPTS_DIR}/fx_dbt && /home/airflow/dbt_venv/bin/dbt build --profiles-dir .",
+    )
+
+    init_database >> load_rates >> report >> dbt_build

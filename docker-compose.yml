@@ -12,7 +12,7 @@ services:
       - fx_pgdata:/var/lib/postgresql/data
 
   airflow:
-    image: apache/airflow:3.4.1
+    build: .
     container_name: fx_airflow
     command: standalone
     ports:

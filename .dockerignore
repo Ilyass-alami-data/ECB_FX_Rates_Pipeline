@@ -1,0 +1,6 @@
+.env
+.venv/
+logs/
+__pycache__/
+fx_dbt/target/
+fx_dbt/logs/
