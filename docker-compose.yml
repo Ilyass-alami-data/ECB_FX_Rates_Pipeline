@@ -11,5 +11,22 @@ services:
     volumes:
       - fx_pgdata:/var/lib/postgresql/data
 
+  airflow:
+    image: apache/airflow:3.4.1
+    container_name: fx_airflow
+    command: standalone
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      _PIP_ADDITIONAL_REQUIREMENTS: "python-dotenv"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - .:/opt/airflow/fx_pipeline
+
 volumes:
   fx_pgdata:
