@@ -8,17 +8,40 @@ on:
 jobs:
   dbt-tests:
     runs-on: ubuntu-latest
-        services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: ci_user
-          POSTGRES_PASSWORD: ci_password
-          POSTGRES_DB: fx_warehouse
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    services:
+        postgres:
+          image: postgres:16
+          env:
+              POSTGRES_USER: ci_user
+              POSTGRES_PASSWORD: ci_password
+              POSTGRES_DB: fx_warehouse
+          ports:
+            - 5432:5432
+          options: >-
+            --health-cmd pg_isready
+            --health-interval 5s
+            --health-timeout 5s
+            --health-retries 10
+    env:
+      POSTGRES_USER: ci_user
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: fx_warehouse
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      START_DATE: "2026-01-01"
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12" 
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Create tables
+        run: python 1_init_database.py
+      - name: Load ECB rates
+        run: python 2_load_incremental_rates.py
+      - name: Run dbt build (models + tests)
+        working-directory: fx_dbt
+        run: dbt build --profiles-dir .                 
