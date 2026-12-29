@@ -1,5 +1,7 @@
 # ECB FX Rates Pipeline — Python · PostgreSQL · Docker · dbt · Airflow
 
+![CI](https://github.com/Ilyass-alami-data/ECB_FX_Rates_Pipeline/actions/workflows/ci.yml/badge.svg)
+
 🇬🇧 [English](#-english) | 🇫🇷 [Français](#-français)
 
 ---
@@ -63,6 +65,9 @@ The pipeline runs in **Apache Airflow 3.4.1**, in Docker next to PostgreSQL.
 - **Trigger rule `all_success`**: `dbt_build` starts only if the 3 previous tasks succeeded, so dbt never builds tables on missing or partial data.
 - **Custom Docker image**: the official Airflow image plus dbt installed in its own virtual environment (`/home/airflow/dbt_venv`).
 
+### Continuous integration (GitHub Actions)
+On every push, `.github/workflows/ci.yml` starts a throwaway PostgreSQL 16 on a fresh Ubuntu machine (test credentials only, never the real `.env`), installs `requirements.txt`, creates the tables, loads the ECB rates from scratch and runs `dbt build`. If any of the 15 tests fails, the commit is marked as failed. This proves the project rebuilds from zero on any machine.
+
 ### Results (as of 2026-12-24)
 Change of each currency against the euro since 2025-12-31:
 
@@ -85,6 +90,12 @@ Change of each currency against the euro since 2025-12-31:
 12. **Container vs volume.** In standalone mode, Airflow keeps its run history inside the container, so rebuilding the image erased it. The FX data was not affected because it lives in the PostgreSQL volume `fx_pgdata`, outside the container. In production, Airflow's metadata would also be stored in PostgreSQL.
 
 ### Screenshots
+**CI: GitHub Actions run, all steps green**
+![CI run](docs/screenshots/08_github_actions_ci_success.png)
+
+**CI: dbt build on a fresh database, PASS=19**
+![CI dbt build](docs/screenshots/09_github_actions_dbt_pass.png)
+
 **Airflow: DAG run with all 4 tasks green and dbt PASS=19**
 ![Airflow DAG success](docs/screenshots/05_airflow_dag_success.png)
 
@@ -173,7 +184,6 @@ Fx_Pipeline/
 
 ### Next steps
 
-- **CI with GitHub Actions** (run dbt tests on every push).
 - **Power BI** dashboard connected to the dbt marts.
 
 ---
@@ -211,6 +221,9 @@ Le pipeline tourne dans **Apache Airflow 3.4.1**, sous Docker à côté de Postg
 - **`catchup=False`** : après une pause, Airflow ne rattrape que le dernier créneau manqué, pas tous les jours passés.
 - **Règle `all_success`** : `dbt_build` ne démarre que si les 3 tâches précédentes ont réussi, donc dbt ne construit jamais de tables sur des données absentes ou partielles.
 - **Image Docker personnalisée** : l'image officielle d'Airflow, plus dbt installé dans son propre environnement virtuel (`/home/airflow/dbt_venv`).
+
+### Intégration continue (GitHub Actions)
+À chaque push, `.github/workflows/ci.yml` démarre un PostgreSQL 16 jetable sur une machine Ubuntu neuve (identifiants de test uniquement, jamais le vrai `.env`), installe `requirements.txt`, crée les tables, charge les taux de la BCE depuis zéro et lance `dbt build`. Si un seul des 15 tests échoue, le commit est marqué en échec. Cela prouve que le projet se reconstruit de zéro sur n'importe quelle machine.
 
 ### Contraintes rencontrées et décisions
 1. **Le 1er janvier est férié** : l'API a renvoyé le 31/12/2025, conservé comme **date de référence** pour les variations annuelles.
